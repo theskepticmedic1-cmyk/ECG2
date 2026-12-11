@@ -1,0 +1,1903 @@
+index.html
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Corpuls 3 - סימולטור הפרעות קצב לפראמדיקים</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --c3-frame-dark: #2f3740;
+      --c3-frame-mid: #3e4752;
+      --c3-white-panel: #f4f6f8;
+      --c3-screen-bg: #07090c;
+      --c3-ecg-green: #22ff44;
+      --c3-pleth-blue: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Heebo', sans-serif;
+      background: radial-gradient(circle at top, #f1f5f9 0%, #dce4ee 100%);
+      color: #1e293b;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button {
+      touch-action: manipulation;
+    }
+
+    .font-mono-digital {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Corpuls 3 Rugged Outer Shell */
+    .corpuls-chassis {
+      background: linear-gradient(165deg, #434c57 0%, #2c333b 45%, #20262d 100%);
+      border-radius: 26px 26px 18px 18px;
+      box-shadow:
+        0 24px 55px -12px rgba(15, 23, 42, 0.45),
+        0 8px 20px -6px rgba(15, 23, 42, 0.3),
+        inset 0 2px 3px rgba(255, 255, 255, 0.18),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Top Carrying Handle Arch */
+    .corpuls-handle-cutout {
+      background: linear-gradient(180deg, #dce4ee 0%, #e7edf4 100%);
+      box-shadow:
+        inset 0 6px 10px rgba(15, 23, 42, 0.28),
+        0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    /* White Matte Front Faceplate */
+    .corpuls-white-face {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f4f7 55%, #e5eaef 100%);
+      box-shadow:
+        inset 0 1px 2px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 5px rgba(15, 23, 42, 0.1),
+        0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Screen Bezel */
+    .corpuls-screen-bezel {
+      background: #0d1117;
+      box-shadow:
+        inset 0 3px 10px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.85);
+    }
+
+    /* Status Bar on Screen */
+    .corpuls-topbar {
+      background: linear-gradient(180deg, #3c5470 0%, #24364a 100%);
+    }
+
+    /* Softkey Bar on Screen */
+    .corpuls-softbar {
+      background: linear-gradient(180deg, #b8cce0 0%, #8ea8c3 100%);
+    }
+
+    .softbar-label {
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .softbar-label.active {
+      background: #1e3a5f;
+      color: #ffffff;
+    }
+
+    /* Physical Dark Gray Softkeys Below Screen */
+    .phys-softkey {
+      background: linear-gradient(180deg, #434d58 0%, #252b32 100%);
+      border: 1px solid #15191e;
+      border-radius: 4px;
+      height: 24px;
+      box-shadow:
+        0 2px 0 #13171c,
+        0 3px 4px rgba(0, 0, 0, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      cursor: pointer;
+    }
+    @media (min-width: 640px) {
+      .phys-softkey {
+        height: 18px;
+      }
+    }
+    .phys-softkey::after {
+      content: '';
+      width: 55%;
+      height: 2px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.28);
+    }
+    .phys-softkey:active {
+      transform: translateY(1.5px);
+      box-shadow: 0 0 0 #13171c, inset 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Hardware Buttons on Right Panel */
+    .hw-btn-green {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      border: 1px solid #14532d;
+      box-shadow: 0 2px 0 #14532d, inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+    .hw-btn-red {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      border: 1px solid #7f1d1d;
+      box-shadow: 0 2px 0 #7f1d1d, inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+    .hw-btn-dark {
+      background: linear-gradient(180deg, #4b5563 0%, #1f2937 100%);
+      border: 1px solid #111827;
+      box-shadow: 0 2px 0 #111827, inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .hw-btn-green:active,
+    .hw-btn-red:active,
+    .hw-btn-dark:active {
+      transform: translateY(1px);
+    }
+
+    /* Shock Button */
+    .shock-btn {
+      background: radial-gradient(circle at 35% 30%, #ff5a5a 0%, #dc2626 55%, #991b1b 100%);
+      border: 2px solid #fca5a5;
+      box-shadow:
+        0 3px 8px rgba(185, 28, 28, 0.45),
+        inset 0 2px 3px rgba(255, 255, 255, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.2s ease;
+    }
+    .shock-btn:active {
+      transform: scale(0.94);
+    }
+    .shock-btn.shock-ready {
+      animation: shockPulse 0.85s infinite;
+    }
+    @keyframes shockPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.85), 0 0 16px rgba(239, 68, 68, 0.9);
+      }
+      50% {
+        box-shadow: 0 0 0 7px rgba(239, 68, 68, 0), 0 0 24px rgba(239, 68, 68, 1);
+      }
+    }
+
+    /* Signature Corpuls 3 Jog Dial */
+    .jog-dial-outer {
+      background: linear-gradient(145deg, #ffffff 0%, #d8dfe7 60%, #b7c2ce 100%);
+      border: 1px solid #94a3b8;
+      box-shadow:
+        0 6px 14px rgba(15, 23, 42, 0.25),
+        inset 0 2px 3px rgba(255, 255, 255, 0.95),
+        inset 0 -3px 5px rgba(15, 23, 42, 0.18);
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
+    }
+    .jog-dial-outer:active {
+      transform: scale(0.95);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.3), inset 0 2px 6px rgba(15, 23, 42, 0.25);
+    }
+    .jog-dial-outer.dial-active {
+      border-color: #f59e0b;
+      box-shadow:
+        0 0 0 3px rgba(245, 158, 11, 0.35),
+        0 6px 14px rgba(15, 23, 42, 0.25);
+    }
+    .jog-dial-inner {
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #eef2f6 65%, #dce3ec 100%);
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .jog-arrow-btn {
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+      border: 1px solid #94a3b8;
+      color: #334155;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.15);
+    }
+    .jog-arrow-btn:active {
+      background: #cbd5e1;
+      transform: translateY(1px);
+    }
+
+    /* Selectable Lead Cursor Box on Screen */
+    .lead-cursor-box {
+      background: rgba(12, 20, 30, 0.88);
+      border: 1.5px solid #f59e0b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.35);
+      transition: all 0.15s ease;
+    }
+    .lead-cursor-box:hover {
+      background: rgba(30, 48, 70, 0.95);
+    }
+
+    /* Lead Selection Popup Menu */
+    .corpuls-lead-popup {
+      background: rgba(14, 22, 34, 0.97);
+      border: 1.5px solid #60a5fa;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(4px);
+    }
+    .lead-menu-item.highlighted {
+      background: #f59e0b;
+      color: #090d12;
+      font-weight: 800;
+    }
+
+    /* Alarm LED */
+    .alarm-led-critical {
+      background: #ef4444;
+      box-shadow: 0 0 12px #ef4444, 0 0 24px rgba(239, 68, 68, 0.75);
+      animation: alarmBlink 0.55s infinite;
+    }
+    @keyframes alarmBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    /* Canvas Sizing */
+    #ecgCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="py-3 px-2 sm:py-5 sm:px-4">
+  <div class="max-w-5xl mx-auto space-y-4">
+
+    <!-- Top Header & Mode Switcher -->
+    <header class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white/85 backdrop-blur border border-slate-200/90 rounded-2xl px-4 py-3 shadow-sm">
+      <div class="flex items-center gap-3 text-center sm:text-right">
+        <div class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12h4l2.5-7 4 14 2.5-7H21" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-slate-800 leading-tight">
+            סימולטור מוניטור <span class="text-red-600">Corpuls 3</span>
+          </h1>
+          <p class="text-xs text-slate-500 font-medium">
+            תרגול הפרעות קצב ולידים לקורס פראמדיקים
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200 w-full sm:w-auto">
+        <button id="topModeLearn" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all bg-slate-800 text-white shadow-sm cursor-pointer">
+          מצב למידה
+        </button>
+        <button id="topModeQuiz" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer">
+          מצב בוחן
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- AUTHENTIC CORPULS 3 MONITOR UNIT (LTR HARDWARE LAYOUT)    -->
+    <!-- ========================================================= -->
+    <section dir="ltr" class="corpuls-chassis p-2.5 sm:p-4 max-w-[840px] mx-auto relative">
+
+      <!-- Top Arch Carrying Handle -->
+      <div class="flex items-center justify-between px-4 sm:px-8 mb-2 sm:mb-2.5">
+        <div class="flex items-center gap-2">
+          <div id="topAlarmLed" class="w-3.5 h-3.5 rounded-full bg-slate-600 border border-slate-800 transition-all" title="נורת התראה"></div>
+          <span class="text-[10px] font-mono-digital font-bold text-slate-300 tracking-wider hidden sm:inline">ALARM</span>
+        </div>
+
+        <!-- Handle Cutout -->
+        <div class="corpuls-handle-cutout h-5 sm:h-7 w-40 sm:w-64 rounded-full flex items-center justify-center">
+          <span class="text-[10px] font-extrabold text-slate-500 tracking-widest uppercase">corpuls³</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-mono-digital font-bold text-slate-400">25mm/s</span>
+        </div>
+      </div>
+
+      <!-- White Matte Faceplate -->
+      <div class="corpuls-white-face rounded-2xl p-2.5 sm:p-4">
+        <div class="flex flex-col md:flex-row gap-3">
+
+          <!-- LEFT/CENTER COLUMN: SCREEN + 7 PHYSICAL SOFTKEYS -->
+          <div class="flex-1 min-w-0 flex flex-col">
+
+            <!-- Brand & Top Mini Indicators Above Screen -->
+            <div class="flex items-center justify-between px-1 mb-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-slate-800 text-white text-[10px]" title="התראות">🔔</span>
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded bg-slate-800 text-white text-[10px]" title="הדפסה">🖨</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="font-extrabold text-slate-800 text-sm tracking-tight">corpuls<sup class="text-[9px] text-red-600">3</sup></span>
+              </div>
+            </div>
+
+            <!-- Dark Monitor Screen Bezel -->
+            <div class="corpuls-screen-bezel rounded-xl p-1.5 sm:p-2 flex flex-col">
+              <div class="bg-[#07090c] rounded-lg overflow-hidden border border-slate-800/80 flex flex-col relative">
+
+                <!-- A. Screen Top Status Bar -->
+                <div class="corpuls-topbar px-2.5 py-1 flex items-center justify-between text-[10px] sm:text-[11px] font-mono-digital text-slate-100 border-b border-sky-400/25">
+                  <div class="flex items-center gap-2">
+                    <span id="screenModeBadge" class="font-bold text-sky-200">Demo Modus</span>
+                    <span id="screenAlarmBanner" class="hidden bg-red-600 text-white font-extrabold px-1.5 py-0.5 rounded text-[10px] animate-pulse">ALARM</span>
+                  </div>
+                  <div class="flex items-center gap-2.5 text-slate-200">
+                    <span id="screenTimer">00:00</span>
+                    <span class="hidden sm:inline text-emerald-300">🔋 98%</span>
+                  </div>
+                </div>
+
+                <!-- B. Upper Screen: Live ECG Waveform Canvas -->
+                <div class="relative h-[154px] sm:h-[172px] bg-[#07090c] border-b border-slate-800/90">
+                  <canvas id="ecgCanvas"></canvas>
+
+                  <!-- Top-left Selectable Lead Cursor & Calibration Overlay -->
+                  <div class="absolute top-1.5 left-2 z-20 flex items-center gap-1.5 sm:gap-2">
+                    <button id="leadCursorBox" type="button" title="לחץ לפתיחת בחירת ליד (או לחץ על החוגה)" class="lead-cursor-box px-2.5 py-1 sm:px-2 sm:py-0.5 rounded flex items-center gap-1.5 cursor-pointer">
+                      <span id="leadCursorText" class="text-xs font-mono-digital font-extrabold text-[#22ff44] leading-none">II</span>
+                      <span class="text-[9px] text-amber-300 leading-none">▼</span>
+                    </button>
+                    <span class="text-[9px] sm:text-[10px] font-mono-digital font-bold text-[#22ff44]/90 bg-black/65 px-1.5 py-0.5 rounded pointer-events-none">25mm/s 10mm/mV</span>
+                    <span id="freezeOverlayBadge" class="hidden text-[10px] font-bold text-amber-300 bg-amber-950/90 border border-amber-500/50 px-1.5 py-0.5 rounded pointer-events-none" dir="rtl">
+                      מוקפא
+                    </span>
+                  </div>
+
+                  <!-- Shock / Hardware Feedback Toast inside Screen -->
+                  <div id="screenToast" class="hidden absolute top-1.5 right-2 z-30 bg-slate-900/95 border border-sky-400/70 text-sky-100 text-[11px] font-bold px-2.5 py-1 rounded-md shadow-lg" dir="rtl"></div>
+
+                  <!-- Optional Pleth Channel Label -->
+                  <div id="plethLabel" class="hidden absolute bottom-1 left-2 z-10 text-[9px] font-mono-digital font-bold text-sky-400 bg-black/60 px-1 rounded pointer-events-none">
+                    Pleth SpO2
+                  </div>
+                </div>
+
+                <!-- Corpuls 3 Lead Selection Popup Menu (positioned relative to whole screen so it never clips!) -->
+                <div id="leadPopupMenu" class="hidden corpuls-lead-popup absolute top-[62px] left-2 z-40 rounded-lg w-[164px] overflow-hidden">
+                  <div class="bg-[#2b4766] px-2.5 py-1.5 text-[10px] font-bold text-sky-100 flex items-center justify-between border-b border-sky-400/40">
+                    <span>ECG Lead</span>
+                    <span class="text-[9px] text-amber-300" dir="rtl">בחר ליד</span>
+                  </div>
+                  <div id="leadPopupList" class="grid grid-cols-2 gap-1 p-1.5 font-mono-digital text-xs text-slate-200">
+                    <!-- Populated dynamically with 10 leads -->
+                  </div>
+                </div>
+
+                <!-- C. Lower Screen: Authentic Corpuls 3 2x3 Vitals Grid -->
+                <div class="grid grid-cols-3 divide-x divide-slate-800/90 bg-[#07090c]">
+
+                  <!-- ROW 1, COL 1: HF (Heart Rate) -->
+                  <div class="p-2 sm:p-2.5 border-b border-slate-800/90 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-[#39ff14]">HF <span class="text-[9px] text-slate-400 font-normal">1/min</span></span>
+                      <span id="heartBeatIcon" class="text-[#39ff14] text-xs transition-transform duration-100">♥</span>
+                    </div>
+                    <div class="flex items-end justify-between mt-0.5">
+                      <div class="flex flex-col text-[9px] font-mono-digital text-slate-500 leading-tight">
+                        <span>120</span>
+                        <span>50</span>
+                      </div>
+                      <div id="vitalHF" class="font-mono-digital text-2xl sm:text-4xl md:text-5xl font-extrabold text-[#39ff14] leading-none tracking-tight">72</div>
+                    </div>
+                  </div>
+
+                  <!-- ROW 1, COL 2: SpO2 -->
+                  <div class="p-2 sm:p-2.5 border-b border-slate-800/90 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-sky-300">SpO2 <span class="text-[9px] text-slate-400 font-normal">%</span></span>
+                      <div class="w-8 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div id="spo2PerfBar" class="h-full bg-sky-300 w-[85%] transition-all duration-300"></div>
+                      </div>
+                    </div>
+                    <div class="flex items-end justify-between mt-0.5">
+                      <div class="flex flex-col text-[9px] font-mono-digital text-slate-500 leading-tight">
+                        <span>100</span>
+                        <span>90</span>
+                      </div>
+                      <div id="vitalSpO2" class="font-mono-digital text-2xl sm:text-4xl md:text-5xl font-extrabold text-white leading-none tracking-tight">99</div>
+                    </div>
+                  </div>
+
+                  <!-- ROW 1, COL 3: T1 (Temp) -->
+                  <div class="p-2 sm:p-2.5 border-b border-slate-800/90 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-slate-300">T1 <span class="text-[9px] text-slate-400 font-normal">°C</span></span>
+                    </div>
+                    <div class="flex items-end justify-between mt-0.5">
+                      <div class="flex flex-col text-[9px] font-mono-digital text-slate-500 leading-tight">
+                        <span>39.0</span>
+                        <span>35.0</span>
+                      </div>
+                      <div id="vitalT1" class="font-mono-digital text-xl sm:text-3xl md:text-4xl font-extrabold text-white leading-none tracking-tight">37.0</div>
+                    </div>
+                  </div>
+
+                  <!-- ROW 2, COL 1: AF (Resp Rate) -->
+                  <div class="p-2 sm:p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-slate-300">AF <span class="text-[9px] text-slate-400 font-normal">1/min</span></span>
+                    </div>
+                    <div class="flex items-end justify-between mt-0.5">
+                      <div class="flex flex-col text-[9px] font-mono-digital text-slate-500 leading-tight">
+                        <span>30</span>
+                        <span>8</span>
+                      </div>
+                      <div id="vitalAF" class="font-mono-digital text-2xl sm:text-4xl md:text-5xl font-extrabold text-white leading-none tracking-tight">14</div>
+                    </div>
+                  </div>
+
+                  <!-- ROW 2, COL 2: NIBD (NIBP) -->
+                  <div class="p-2 sm:p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-[#e88b96]">NIBD</span>
+                      <span class="text-[9px] font-mono-digital text-[#e88b96]/80">mmHg</span>
+                    </div>
+                    <div class="text-center mt-0.5">
+                      <div id="vitalNIBD" class="font-mono-digital text-base sm:text-2xl font-extrabold text-[#e88b96] leading-tight tracking-tight">123/83</div>
+                      <div id="vitalMAP" class="font-mono-digital text-[11px] sm:text-xs font-bold text-[#e88b96]/85 leading-none mt-0.5">(96)</div>
+                    </div>
+                  </div>
+
+                  <!-- ROW 2, COL 3: CO2 (EtCO2) -->
+                  <div class="p-2 sm:p-2.5 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-bold text-slate-300">CO2 <span class="text-[9px] text-slate-400 font-normal">mmHg</span></span>
+                    </div>
+                    <div class="flex items-end justify-between mt-0.5">
+                      <div class="flex flex-col text-[9px] font-mono-digital text-slate-500 leading-tight">
+                        <span>50</span>
+                        <span>25</span>
+                      </div>
+                      <div id="vitalCO2" class="font-mono-digital text-2xl sm:text-4xl md:text-5xl font-extrabold text-white leading-none tracking-tight">37</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- D. On-Screen Softkey Label Bar (Aligned 1:1 with 7 Physical Softkeys) -->
+                <div class="corpuls-softbar grid grid-cols-7 divide-x divide-slate-500/40 text-[9px] sm:text-[10px] font-bold text-slate-900 select-none">
+                  <button id="skLabel0" type="button" class="softbar-label py-1 text-center truncate cursor-pointer">QRS 🔇</button>
+                  <button id="skLabel1" type="button" class="softbar-label py-1 text-center truncate cursor-pointer">Freeze</button>
+                  <button id="skLabel2" type="button" class="softbar-label py-1 text-center truncate cursor-pointer active">Grid</button>
+                  <button id="skLabel3" type="button" class="softbar-label py-1 text-center truncate cursor-pointer">Pleth</button>
+                  <button id="skLabel4" type="button" class="softbar-label py-1 text-center truncate cursor-pointer">Lead II</button>
+                  <button id="skLabel5" type="button" class="softbar-label py-1 text-center truncate cursor-pointer active" dir="rtl">למידה</button>
+                  <button id="skLabel6" type="button" class="softbar-label py-1 text-center truncate cursor-pointer" dir="rtl">בוחן</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 7 Physical Dark Gray Softkeys Below Screen -->
+            <div class="grid grid-cols-7 gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 mt-2">
+              <button id="physSk0" type="button" class="phys-softkey" title="צליל דופק QRS"></button>
+              <button id="physSk1" type="button" class="phys-softkey" title="הקפאת מסך Freeze"></button>
+              <button id="physSk2" type="button" class="phys-softkey" title="רשת משבצות 25mm/s"></button>
+              <button id="physSk3" type="button" class="phys-softkey" title="הצגת גל SpO2 Pleth"></button>
+              <button id="physSk4" type="button" class="phys-softkey" title="בחירת ליד"></button>
+              <button id="physSk5" type="button" class="phys-softkey" title="מצב למידה"></button>
+              <button id="physSk6" type="button" class="phys-softkey" title="מצב בוחן"></button>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: AUTHENTIC CORPULS 3 HARDWARE CONTROL PANEL -->
+          <div class="w-full md:w-[140px] shrink-0 flex flex-row flex-wrap md:flex-col md:flex-nowrap items-center justify-around md:justify-between gap-2.5 pt-2.5 md:pt-0 border-t md:border-t-0 md:border-l border-slate-300/70 md:pl-3">
+
+            <!-- Top: Green Power Button + 2 Status LEDs -->
+            <div class="hidden sm:flex items-center gap-2 self-center md:self-end">
+              <button id="hwPowerBtn" type="button" title="הדלקה / איפוס תצוגה" class="hw-btn-green text-white rounded-md px-3 py-1.5 text-xs font-extrabold cursor-pointer">⏻</button>
+              <div class="flex flex-col gap-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_5px_#10b981]"></span>
+                <span class="w-2 h-2 rounded-full bg-slate-300 border border-slate-400"></span>
+              </div>
+            </div>
+
+            <!-- Defib Control Block + Red Shock Button -->
+            <div class="flex items-center md:flex-col gap-2">
+              <div class="grid grid-cols-2 gap-1 text-[9px] font-extrabold text-white">
+                <button id="hwBtnAed" type="button" class="hw-btn-red rounded px-2 py-1 cursor-pointer">AED</button>
+                <button id="hwBtnManual" type="button" class="hw-btn-dark rounded px-1.5 py-1 cursor-pointer">1 Manual</button>
+                <button id="hwBtnAnalyse" type="button" class="hw-btn-red rounded px-1.5 py-1 cursor-pointer">Analyse</button>
+                <button id="hwBtnCharge" type="button" class="hw-btn-dark rounded px-1.5 py-1 cursor-pointer">2 Charge</button>
+              </div>
+
+              <!-- Circular Red Shock Button -->
+              <button id="hwShockBtn" type="button" title="מתן שוק חשמלי (דפיברילציה)" class="shock-btn w-11 h-11 rounded-full flex items-center justify-center text-white cursor-pointer">
+                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" opacity="0.28"/>
+                  <path d="M13 4L7 13h4.5l-1 7 6.5-9.5H12.5L13 4z"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Signature Large White/Silver Jog Dial (Authentic Corpuls 3 Rotary Push Knob) -->
+            <div class="flex flex-col items-center gap-1" title="סובב (גלגלת עכבר או חצים) ולחץ לבחירת ליד">
+              <div class="flex items-center gap-1.5">
+                <button id="jogRotateUp" type="button" title="סובב מעלה" class="jog-arrow-btn w-7 h-9 sm:w-5 sm:h-7 rounded-md flex items-center justify-center text-xs sm:text-[10px] font-bold cursor-pointer">▲</button>
+                <button id="hwJogDial" type="button" title="לחץ לפתיחת/אישור בחירת ליד • סובב בגלגלת העכבר" class="jog-dial-outer w-16 h-16 sm:w-[68px] sm:h-[68px] rounded-full p-2 flex items-center justify-center cursor-pointer group">
+                  <div class="jog-dial-inner w-full h-full rounded-full flex flex-col items-center justify-center">
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-300/80 shadow-inner mb-0.5"></span>
+                    <span id="jogDialStatusText" class="text-[8px] font-extrabold text-slate-500 group-hover:text-sky-700 transition-colors">LEAD</span>
+                  </div>
+                </button>
+                <button id="jogRotateDown" type="button" title="סובב מטה" class="jog-arrow-btn w-7 h-9 sm:w-5 sm:h-7 rounded-md flex items-center justify-center text-xs sm:text-[10px] font-bold cursor-pointer">▼</button>
+              </div>
+              <span class="text-[9px] font-bold text-slate-500" dir="rtl">סובב ולחץ לבחירת ליד</span>
+            </div>
+
+            <!-- Bottom Navigation Keys (Monitor / Pacer / Browser / Back) -->
+            <div class="hidden sm:grid grid-cols-2 gap-1.5 w-full text-[9px] font-bold text-white">
+              <button id="hwBtnMonitor" type="button" class="hw-btn-dark rounded py-1 text-center cursor-pointer">Monitor</button>
+              <button id="hwBtnBack" type="button" class="hw-btn-dark rounded py-1 text-center cursor-pointer">↩</button>
+              <button id="hwBtnPacer" type="button" class="hw-btn-dark rounded py-1 text-center cursor-pointer">Pacer</button>
+              <button id="hwBtnHome" type="button" class="hw-btn-dark rounded py-1 text-center cursor-pointer">⌂</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Corpuls Logo & Thermal Printer Slot -->
+        <div class="mt-3 pt-2 border-t border-slate-300/70 flex items-center justify-between px-2">
+          <span class="text-[10px] font-bold text-slate-400">ECG / DEFIB / MONITOR</span>
+          <div class="flex items-center gap-2">
+            <span class="w-24 sm:w-36 h-2 rounded-full bg-slate-800/85 shadow-inner"></span>
+          </div>
+          <span class="text-xs font-black tracking-tight text-slate-700"><span class="text-red-600">✚</span> corpuls</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- LEARNING MODE PANEL                                       -->
+    <!-- ========================================================= -->
+    <section id="learningSection" class="space-y-4">
+      <!-- Rhythm Selector Grid -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-3.5 sm:p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm sm:text-base font-extrabold text-slate-800">בחר הפרעת קצב לתרגול (12 קצבים)</h2>
+          <span class="text-xs text-slate-500 font-medium hidden sm:inline">טיפ: לחץ על החוגה העגולה כדי להחליף ליד</span>
+        </div>
+        <div id="rhythmButtonsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Detailed Educational Explanation Card -->
+      <div id="explanationCard" class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="expTitleHe" class="text-lg sm:text-xl font-black text-slate-900">קצב סינוס תקין</h3>
+              <span id="expSeverityBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">תקין</span>
+            </div>
+            <p id="expTitleEn" class="text-sm font-mono-digital font-bold text-slate-500 mt-0.5">Normal Sinus Rhythm (NSR)</p>
+          </div>
+          <div class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg self-start sm:self-center">
+            ליד מוצג: <span id="expCurrentLeadBadge" class="font-mono-digital text-slate-900">Lead II</span>
+          </div>
+        </div>
+
+        <!-- 4 Recognition Criteria -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-slate-400 mb-0.5">קצב (Rate)</div>
+            <div id="expRate" class="text-sm font-extrabold text-slate-800">60–100 לדקה</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-slate-400 mb-0.5">סדירות (Regularity)</div>
+            <div id="expRegularity" class="text-sm font-extrabold text-slate-800">סדיר</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-slate-400 mb-0.5">גלי P (P Waves)</div>
+            <div id="expPWave" class="text-sm font-extrabold text-slate-800">תקין לפני כל QRS</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200/70 rounded-xl p-3">
+            <div class="text-[11px] font-bold text-slate-400 mb-0.5">קומפלקס QRS</div>
+            <div id="expQRS" class="text-sm font-extrabold text-slate-800">צר (&lt; 0.12 שנ')</div>
+          </div>
+        </div>
+
+        <!-- Why it looks like this (Physiology) -->
+        <div class="bg-sky-50/80 border border-sky-200/80 rounded-xl p-3.5">
+          <div class="text-xs font-extrabold text-sky-900 mb-1">למה זה נראה ככה על המוניטור? (מנגנון פיזיולוגי)</div>
+          <p id="expMechanism" class="text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <!-- Dynamic Lead Note -->
+        <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3.5">
+          <div class="text-xs font-extrabold text-amber-900 mb-1">איך הקצב נראה בליד הנוכחי (<span id="expLeadNoteName" class="font-mono-digital">II</span>)?</div>
+          <p id="expLeadNote" class="text-sm text-amber-950 leading-relaxed"></p>
+        </div>
+
+        <!-- Paramedic Clinical Pearl -->
+        <div class="bg-red-50/75 border border-red-200/80 rounded-xl p-3.5">
+          <div class="text-xs font-extrabold text-red-900 mb-1">דגש קליני לפראמדיק בשטח</div>
+          <p id="expClinical" class="text-sm text-slate-800 leading-relaxed"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- QUIZ MODE PANEL                                           -->
+    <!-- ========================================================= -->
+    <section id="quizSection" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">בוחן זיהוי הפרעות קצב</h2>
+            <p class="text-xs text-slate-500">זהה את הקצב הרץ על המוניטור (אפשר גם להקפיא או להחליף ליד כדי לוודא!)</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-extrabold">
+            <span class="bg-emerald-100 text-emerald-800 px-3 py-1.5 rounded-lg">ניקוד: <span id="quizScore">0</span> / <span id="quizTotal">0</span></span>
+            <span class="bg-amber-100 text-amber-800 px-3 py-1.5 rounded-lg">רצף: <span id="quizStreak">0</span> 🔥</span>
+          </div>
+        </div>
+
+        <!-- 4 Multiple Choice Options -->
+        <div id="quizOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Feedback Banner & Next Button -->
+        <div id="quizFeedbackBox" class="hidden rounded-xl p-3.5 border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div id="quizFeedbackTitle" class="font-extrabold text-sm"></div>
+            <div id="quizFeedbackSub" class="text-xs mt-0.5"></div>
+          </div>
+          <button id="btnNextQuestion" type="button" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold shadow-sm cursor-pointer shrink-0">
+            שאלה הבאה ←
+          </button>
+        </div>
+      </div>
+
+      <!-- Post-answer Explanation Container (reuses explanation content) -->
+      <div id="quizExplanationSlot"></div>
+    </section>
+
+    <footer class="text-center text-xs text-slate-500 pb-4">
+      כלי הדרכה וסימולציה ללימוד הפרעות קצב • מיועד למטרות לימוד בלבד ואינו מחליף ציוד רפואי או פרוטוקול רשמי
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. MEDICAL DATA: 12 RHYTHMS & 10 LEADS
+       ===================================================================== */
+    const LEADS = [
+      { id: 'I',   name: 'Lead I',   pAmp:  0.80, qAmp:  0.50, rAmp:  0.80, sAmp:  0.40, tAmp:  0.75, flutterPol: -0.45, vtPol:  0.85, desc: 'מבט לטרלי גבוה (שמאל). גלי P ו-QRS חיוביים במתינות.' },
+      { id: 'II',  name: 'Lead II',  pAmp:  1.00, qAmp:  1.00, rAmp:  1.00, sAmp:  1.00, tAmp:  1.00, flutterPol: -1.00, vtPol:  1.00, desc: 'ליד המוניטור הקלאסי — מקביל לציר החשמלי של הלב, מציג גלי P ו-QRS ברורים וחיוביים, וגלי רפרוף (שיני מסור) שליליים ובולטים.' },
+      { id: 'III', name: 'Lead III', pAmp:  0.55, qAmp:  0.70, rAmp:  0.70, sAmp:  0.90, tAmp:  0.50, flutterPol: -0.95, vtPol:  0.65, desc: 'ליד תחתון (Inferior). מציג מצוין גלי שיני מסור שליליים ברפרוף פרוזדורים.' },
+      { id: 'aVR', name: 'Lead aVR', pAmp: -0.95, qAmp: -0.40, rAmp: -0.95, sAmp: -0.30, tAmp: -0.90, flutterPol:  0.75, vtPol: -0.90, desc: 'מביט על הלב מכיוון כתף ימין — ולכן בקצב סינוס תקין כל הגלים (P, QRS, T) הפוכים (שליליים)!' },
+      { id: 'aVL', name: 'Lead aVL', pAmp:  0.45, qAmp:  0.40, rAmp:  0.65, sAmp:  0.50, tAmp:  0.45, flutterPol: -0.30, vtPol:  0.60, desc: 'מבט לטרלי גבוה. אמפליטודה נמוכה יותר ביחס לליד II.' },
+      { id: 'aVF', name: 'Lead aVF', pAmp:  0.85, qAmp:  0.80, rAmp:  0.90, sAmp:  0.85, tAmp:  0.80, flutterPol: -1.00, vtPol:  0.85, desc: 'ליד תחתון (Inferior). בדומה לליד II ו-III, מדגיש היטב גלי P וגלי רפרוף שליליים.' },
+      { id: 'V1',  name: 'Lead V1',  pAmp:  0.55, qAmp:  0.00, rAmp:  0.30, sAmp:  3.20, tAmp: -0.25, flutterPol:  1.05, vtPol: -0.85, desc: 'ליד חזה ימני קדמי — מאופיין בגל r קטן וגל S עמוק. מצוין לזיהוי פעילות עלייתית (P וגלי רפרוף חיוביים וחדים כלפי מעלה)!' },
+      { id: 'V2',  name: 'Lead V2',  pAmp:  0.50, qAmp:  0.00, rAmp:  0.48, sAmp:  2.70, tAmp:  0.55, flutterPol:  0.75, vtPol: -0.65, desc: 'ליד חזה ספטלי. גל r מתחיל לגדול וגל S עדיין עמוק.' },
+      { id: 'V5',  name: 'Lead V5',  pAmp:  0.70, qAmp:  0.85, rAmp:  1.15, sAmp:  0.35, tAmp:  0.95, flutterPol: -0.40, vtPol:  1.05, desc: 'ליד חזה שמאלי (לטרלי). גל R גבוה וברור מול מסת חדר שמאל.' },
+      { id: 'V6',  name: 'Lead V6',  pAmp:  0.65, qAmp:  0.80, rAmp:  1.05, sAmp:  0.20, tAmp:  0.85, flutterPol: -0.35, vtPol:  0.95, desc: 'ליד חזה שמאלי אחורי-לטרלי. גל R דומיננטי ונקי כמעט ללא גל S.' }
+    ];
+
+    const RHYTHMS = [
+      {
+        id: 'nsr',
+        nameHe: 'קצב סינוס תקין',
+        nameEn: 'Normal Sinus Rhythm (NSR)',
+        severity: 'normal',
+        severityLabel: 'תקין',
+        shockable: false,
+        critical: false,
+        vitals: { hf: '72', spo2: '99', perf: 90, t1: '37.0', af: '14', nibd: '123/83', map: '(96)', co2: '37' },
+        rateText: '60–100 לדקה (כאן 72)',
+        regularityText: 'סדיר לחלוטין',
+        pWaveText: 'גל P זהה וברור לפני כל QRS (יחס 1:1)',
+        qrsText: 'צר ותקין (< 0.12 שניות)',
+        mechanism: 'הקוצב הטבעי של הלב (SA Node) יורה אותות חשמליים בקצב סדיר של 60–100 לדקה. האות עובר דרך העליות (גל P), מתעכב קלות ב-AV Node (מרווח PR תקין), ומתפשט במהירות בחדרים דרך מערכת היס-פורקינייה (QRS צר).',
+        clinical: 'זהו קצב הייחוס התקין. תמיד וודא התאמה למצב המטופל — גם מטופל עם NSR יכול להיות בשוק או במצוקה (למשל PEA אם אין דופק נמוש).'
+      },
+      {
+        id: 'sinus_tach',
+        nameHe: 'סינוס טכיקרדיה',
+        nameEn: 'Sinus Tachycardia',
+        severity: 'warning',
+        severityLabel: 'מהיר — דורש בירור סיבה',
+        shockable: false,
+        critical: false,
+        vitals: { hf: '120', spo2: '97', perf: 80, t1: '38.4', af: '22', nibd: '112/74', map: '(87)', co2: '32' },
+        rateText: 'מעל 100 לדקה (כאן 120)',
+        regularityText: 'סדיר',
+        pWaveText: 'גל P ברור ומופרד לפני כל QRS (יחס 1:1)',
+        qrsText: 'צר (< 0.12 שניות)',
+        mechanism: 'ה-SA Node יורה מהר יותר מהרגיל בתגובה לגירוי סימפתטי. הקומפלקס נשאר צר ויש גל P תקין וברור לפני כל QRS (עם הפרדה נקייה מגל ה-T של הפעימה הקודמת בקצבים מתונים).',
+        clinical: 'סינוס טכיקרדיה היא כמעט תמיד תגובה פיזיולוגית לבעיה אחרת — חפש וטפל בסיבה! (דימום/היפוולמיה, היפוקסיה, חום, כאב, חרדה, ספסיס או תסחיף ריאתי).'
+      },
+      {
+        id: 'sinus_brady',
+        nameHe: 'סינוס ברדיקרדיה',
+        nameEn: 'Sinus Bradycardia',
+        severity: 'warning',
+        severityLabel: 'איטי — בדוק יציבות',
+        shockable: false,
+        critical: false,
+        vitals: { hf: '46', spo2: '98', perf: 75, t1: '36.6', af: '14', nibd: '104/66', map: '(79)', co2: '38' },
+        rateText: 'מתחת ל-60 לדקה (כאן 46)',
+        regularityText: 'סדיר',
+        pWaveText: 'גל P תקין לפני כל QRS (יחס 1:1)',
+        qrsText: 'צר (< 0.12 שניות)',
+        mechanism: 'ה-SA Node יורה בקצב איטי מ-60 לדקה, אך מסלול ההולכה תקין לחלוטין. יכול להיות תקין לחלוטין אצל ספורטאים או בשינה, או להיגרם מטונוס וגאלי מוגבר, אוטם תחתון או תרופות (חוסמי בטא).',
+        clinical: 'מטפלים רק אם המטופל סימפטומטי (סחרחורת, שינוי מצב הכרה, לחץ דם נמוך, כאב בחזה). במצב לא יציב: אטרופין ו/או קיצוב חיצוני (TCP) לפי הפרוטוקול.'
+      },
+      {
+        id: 'psvt',
+        nameHe: 'טכיקרדיה על-חדרית (PSVT)',
+        nameEn: 'Paroxysmal Supraventricular Tachycardia (SVT)',
+        severity: 'warning',
+        severityLabel: 'מהיר מאוד',
+        shockable: false,
+        critical: false,
+        vitals: { hf: '182', spo2: '96', perf: 65, t1: '36.9', af: '24', nibd: '98/64', map: '(75)', co2: '31' },
+        rateText: '150–250 לדקה (כאן 182)',
+        regularityText: 'סדיר כמו שעון',
+        pWaveText: 'ללא גלי P נראים (מוסתרים בתוך ה-QRS/T)',
+        qrsText: 'צר (< 0.12 שניות)',
+        mechanism: 'מעגל חשמלי חוזר (Re-entry) מהיר מאוד באזור ה-AV Node או בעליות. בגלל שהאות יורד לחדרים דרך המסלול התקין ה-QRS נשאר צר, אך הקצב המהיר "בולע" את גלי ה-P.',
+        clinical: 'בדוק יציבות המודינמית! מטופל יציב: תמרונים וגאליים (ולסלבה משופר) ואז אדנוזין בפוש מהיר. מטופל לא יציב (שוק, שינוי הכרה, בצקת ריאות): היפוך חשמלי מסונכרן (Synchronized Cardioversion).'
+      },
+      {
+        id: 'afib',
+        nameHe: 'פרפור פרוזדורים',
+        nameEn: 'Atrial Fibrillation (AFib)',
+        severity: 'warning',
+        severityLabel: 'בלתי סדיר',
+        shockable: false,
+        critical: false,
+        vitals: { hf: '112', spo2: '96', perf: 70, t1: '36.8', af: '18', nibd: '116/76', map: '(89)', co2: '35' },
+        rateText: 'משתנה (כאן ~110 לדקה)',
+        regularityText: 'בלתי סדיר לחלוטין (Irregularly Irregular)',
+        pWaveText: 'אין גלי P — קו בסיס רועד עם גלי f',
+        qrsText: 'צר (אלא אם יש חסם הולכה)',
+        mechanism: 'מוקדים חשמליים כאוטיים רבים בעליות יורים ב-350–600 לדקה, כך שהעליות "רוטטות" במקום להתכווץ. ה-AV Node מסנן ומעביר חלק מהאותות באופן אקראי לגמרי, ולכן מרווחי R-R בלתי סדירים לחלוטין.',
+        clinical: 'סימן ההיכר המובהק: אין גלי P ומרווחי R-R לא סדירים בשום תבנית. שים לב להבדל בין AFib מבוקר (דופק <100) ל-AFib מהיר (RVR) שעלול לגרום לאי-יציבות.'
+      },
+      {
+        id: 'aflutter_2_1',
+        nameHe: 'רפרוף פרוזדורים 2:1',
+        nameEn: 'Atrial Flutter (2:1 Conduction)',
+        severity: 'warning',
+        severityLabel: 'רפרוף מהיר',
+        shockable: false,
+        critical: false,
+        vitals: { hf: '150', spo2: '97', perf: 72, t1: '36.9', af: '20', nibd: '110/72', map: '(85)', co2: '34' },
+        rateText: 'חדרי ~150 לדקה (עלייתי 300)',
+        regularityText: 'סדיר',
+        pWaveText: 'גלי "שיני מסור" (Sawtooth F-waves) ביחס 2:1',
+        qrsText: 'צר (< 0.12 שניות)',
+        mechanism: 'מעגל מאקרו-Reentry אחד גדול בעלייה ימין שמסתובב בקצב קלאסי של ~300 לדקה ויוצר גלי שיני מסור. ה-AV Node מעביר כל גל שני (יחס 2:1), ולכן מתקבל דופק חדרי סדיר סביב 150 לדקה.',
+        clinical: 'כלל אצבע לפראמדיק: טכיקרדיה סדירה עם QRS צר בדיוק סביב 150 לדקה? תמיד תחשוד ברפרוף פרוזדורים 2:1! נסה להסתכל בלידים II, III, aVF ו-V1 כדי לזהות את שיני המסור.'
+      },
+      {
+        id: 'aflutter_3_1',
+        nameHe: 'רפרוף פרוזדורים 3:1',
+        nameEn: 'Atrial Flutter (3:1 Conduction)',
+        severity: 'warning',
+        severityLabel: 'רפרוף',
+        shockable: false,
+        critical: false,
+        vitals: { hf: '100', spo2: '98', perf: 82, t1: '36.8', af: '16', nibd: '122/78', map: '(93)', co2: '36' },
+        rateText: 'חדרי ~100 לדקה (עלייתי 300)',
+        regularityText: 'סדיר',
+        pWaveText: 'גלי "שיני מסור" ברורים מאוד ביחס 3:1',
+        qrsText: 'צר (< 0.12 שניות)',
+        mechanism: 'אותו מעגל רפרוף עלייתי של ~300 לדקה, אך כאן ה-AV Node חוסם יותר ומעביר רק כל גל שלישי לחדרים (יחס 3:1). בגלל המרווח הגדול יותר בין קומפלקסי QRS, שיני המסור בולטות במיוחד.',
+        clinical: 'בזכות ההולכה האיטית יותר (100 לדקה) המטופל לרוב יציב המודינמית, אך זיהוי הקצב חשוב מאוד גם בגלל סיכון לקרישי דם (בדומה ל-AFib).'
+      },
+      {
+        id: 'vt',
+        nameHe: 'טכיקרדיה חדרית (VT)',
+        nameEn: 'Ventricular Tachycardia (Monomorphic VT)',
+        severity: 'critical',
+        severityLabel: 'קריטי — סכנת חיים!',
+        shockable: true,
+        critical: true,
+        vitals: { hf: '176', spo2: '84', perf: 20, t1: '36.7', af: '28', nibd: '74/46', map: '(55)', co2: '24' },
+        rateText: '150–250 לדקה (כאן 176)',
+        regularityText: 'סדיר',
+        pWaveText: 'ללא גלי P קשורים (AV Dissociation)',
+        qrsText: 'רחב ומוזר (> 0.12 שניות)',
+        mechanism: 'מוקד חשמלי מהיר בתוך שריר החדר עצמו משתלט על הלב. מכיוון שהאות מתפשט לאט דרך שריר החדר ולא דרך מערכת ההולכה המהירה, נוצרים קומפלקסים רחבים, גבוהים ואחידים בצורתם.',
+        clinical: 'מטופל לפני מוניטור! בדוק מיד הכרה ודופק קרוטידי: ללא דופק (Pulseless VT) = החייאה + דפיברילציה מידית! עם דופק לא יציב = היפוך מסונכרן. עם דופק יציב = טיפול תרופתי (אמיודרון) לפי פרוטוקול.'
+      },
+      {
+        id: 'vf',
+        nameHe: 'פרפור חדרים (VF)',
+        nameEn: 'Ventricular Fibrillation (VFib)',
+        severity: 'critical',
+        severityLabel: 'דום לב — בר שוק!',
+        shockable: true,
+        critical: true,
+        vitals: { hf: '---', spo2: '--', perf: 0, t1: '36.5', af: '0', nibd: '---/---', map: '(--)', co2: '10' },
+        rateText: 'לא ניתן למדידה (כאוטי)',
+        regularityText: 'כאוטי לחלוטין',
+        pWaveText: 'אין גלי P',
+        qrsText: 'אין קומפלקסי QRS — גלים כאוטיים',
+        mechanism: 'פעילות חשמלית כאוטית לחלוטין בחדרים. שריר הלב רוטט כמו "שק תולעים" ללא שום התכווצות אפקטיבית וללא תפוקת לב. תוך שניות המטופל מאבד הכרה.',
+        clinical: 'קצב דום לב בר-שוק! התחל מיד עיסויים איכותיים, טען את הדפיברילטור ותן שוק חשמלי בהקדם האפשרי (לחץ על כפתור השוק האדום המהבהב!). כל דקת עיכוב מורידה משמעותית את סיכויי ההישרדות.'
+      },
+      {
+        id: 'asystole',
+        nameHe: 'אסיסטולה',
+        nameEn: 'Asystole (Flatline)',
+        severity: 'critical',
+        severityLabel: 'דום לב — לא בר שוק!',
+        shockable: false,
+        critical: true,
+        vitals: { hf: '0', spo2: '--', perf: 0, t1: '36.2', af: '0', nibd: '---/---', map: '(--)', co2: '8' },
+        rateText: '0 לדקה',
+        regularityText: 'קו ישר (ללא פעילות)',
+        pWaveText: 'אין',
+        qrsText: 'אין',
+        mechanism: 'היעדר מוחלט של פעילות חשמלית ומכנית בלב. הקו הישר יכול להציג תנודות זעירות בלבד של רעש רקע או תנועה.',
+        clinical: 'לא נותנים שוק חשמלי באסיסטולה! וודא שזו אסיסטולה אמיתית ולא אלקטרודה מנותקת או VF עדין — החלף ליד דרך החוגה כדי לאמת ב-2 לידים לפחות, המשך עיסויים רציפים, אדרנלין וחפש גורמים הפיכים (Hs & Ts).'
+      },
+      {
+        id: 'pvc',
+        nameHe: 'פעימות חדריות מוקדמות (PVCs)',
+        nameEn: 'Premature Ventricular Contractions (PVCs)',
+        severity: 'warning',
+        severityLabel: 'פעימות אקטופיות',
+        shockable: false,
+        critical: false,
+        vitals: { hf: '76', spo2: '98', perf: 84, t1: '36.9', af: '16', nibd: '118/76', map: '(90)', co2: '36' },
+        rateText: 'קצב בסיס תקין (~76 לדקה)',
+        regularityText: 'לא סדיר בנקודות הפעימה המוקדמת',
+        pWaveText: 'אין גל P לפני הפעימה החדרית',
+        qrsText: 'צר בבסיס; רחב ומוזר בפעימה המוקדמת',
+        mechanism: 'מוקד רגיש בתוך החדר יורה פעימה מוקדמת לפני שה-SA Node מספיק לירות. בגלל ההתפשטות החדרית האיטית ה-QRS רחב, גל ה-T הפוך לכיוון ה-QRS (Discordant), ומיד אחריה מופיעה הפסקה מפצה (Compensatory Pause).',
+        clinical: 'PVC בודד יכול להופיע גם בבריאים (קפאין, סטרס), אך PVCs תכופים, רב-מוקדיים, צמדים (Couplets) או תופעת R-on-T עלולים להידרדר ל-VT/VF — בדוק היפוקסיה, איסכמיה והפרעות אלקטרוליטים (אשלגן/מגנזיום).'
+      },
+      {
+        id: 'pac',
+        nameHe: 'פעימות עלייתיות מוקדמות (PACs)',
+        nameEn: 'Premature Atrial Contractions (PACs)',
+        severity: 'normal',
+        severityLabel: 'לרוב שפיר',
+        shockable: false,
+        critical: false,
+        vitals: { hf: '78', spo2: '99', perf: 88, t1: '36.9', af: '15', nibd: '120/79', map: '(93)', co2: '37' },
+        rateText: 'קצב בסיס תקין (~78 לדקה)',
+        regularityText: 'לא סדיר בנקודת הפעימה המוקדמת',
+        pWaveText: 'גל P מוקדם ובעל צורה שונה מעט',
+        qrsText: 'צר ותקין גם בפעימה המוקדמת',
+        mechanism: 'מוקד אקטופי בעלייה (מחוץ ל-SA Node) יורה פעימה מוקדמת. מכיוון שהאות עדיין עובר דרך ה-AV Node ומערכת ההולכה התקינה, קומפלקס ה-QRS נשאר צר — זה ההבדל העיקרי מול PVC!',
+        clinical: 'בדרך כלל ממצא שפיר (עייפות, קפאין, סטרס) ואינו דורש טיפול דחוף בשטח, אך PACs מרובים עלולים לבשר על נטייה להתפתחות AFib או SVT.'
+      }
+    ];
+
+    /* =====================================================================
+       2. APPLICATION STATE
+       ===================================================================== */
+    const state = {
+      mode: 'learn', // 'learn' | 'quiz'
+      rhythmId: 'nsr',
+      leadIndex: 1, // Default: 'II'
+      leadMenuOpen: false,
+      highlightedLeadIndex: 1,
+      frozen: false,
+      showGrid: true,
+      showPleth: false,
+      soundEnabled: false,
+
+      // Quiz state
+      quizTargetId: null,
+      quizAnswered: false,
+      quizScore: 0,
+      quizTotal: 0,
+      quizStreak: 0,
+
+      // Monitor timer
+      elapsedSeconds: 0
+    };
+
+    /* =====================================================================
+       3. WEB AUDIO SYNTHESIZER (QRS BEEP & DEFIB TONE)
+       ===================================================================== */
+    let audioCtx = null;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playBeep(freq = 880, duration = 0.065, gainVal = 0.09, type = 'sine') {
+      if (!state.soundEnabled) return;
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        // Ignore audio errors on restricted browsers
+      }
+    }
+
+    function playShockTone() {
+      try {
+        ensureAudioCtx();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1400, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(620, audioCtx.currentTime + 0.18);
+        gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.22);
+      } catch (e) {}
+    }
+
+    /* =====================================================================
+       4. REAL-TIME PHYSIOLOGICAL ECG & PLETH WAVEFORM ENGINE
+       ===================================================================== */
+    const canvas = document.getElementById('ecgCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // Sweep & calibration constants (25mm/s authentic grid)
+    let pxPerSec = 110; // Updated dynamically with canvas size
+    const SECONDS_VISIBLE = 5.2; // ~26 large squares across screen
+    let canvasWidth = 600;
+    let canvasHeight = 164;
+    let dpr = window.devicePixelRatio || 1;
+
+    // Circular buffer for sweep-bar ECG drawing
+    let ecgBuffer = [];
+    let plethBuffer = [];
+    let sweepX = 0;
+    let simTime = 0;
+    let lastFrameTs = null;
+
+    // Scheduled beats queue for realistic beat-to-beat rhythms (including PVC, PAC, AFib)
+    let scheduledBeats = [];
+    let nextBeatTime = 0.25;
+    let beatCounter = 0;
+    let lastBeepedBeatTime = -1;
+
+    function resetWaveformEngine() {
+      simTime = 0;
+      sweepX = 0;
+      scheduledBeats = [];
+      nextBeatTime = 0.22;
+      beatCounter = 0;
+      lastBeepedBeatTime = -1;
+      const len = Math.max(1, Math.floor(canvasWidth));
+      ecgBuffer = new Array(len).fill(null);
+      plethBuffer = new Array(len).fill(null);
+    }
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      canvasWidth = Math.floor(rect.width);
+      canvasHeight = Math.floor(rect.height);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = canvasWidth * dpr;
+      canvas.height = canvasHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pxPerSec = canvasWidth / SECONDS_VISIBLE;
+
+      // Preserve smooth reset on resize
+      const oldLen = ecgBuffer.length;
+      if (Math.abs(oldLen - canvasWidth) > 20 || oldLen === 0) {
+        resetWaveformEngine();
+      }
+    }
+
+    function gauss(t, center, width, height) {
+      const z = (t - center) / width;
+      return height * Math.exp(-0.5 * z * z);
+    }
+
+    // Schedule upcoming beats so irregular rhythms (AFib, PVC, PAC) are deterministic & smooth
+    function scheduleBeatsUpTo(targetTime) {
+      const rId = state.rhythmId;
+      while (nextBeatTime < targetTime + 1.5) {
+        beatCounter++;
+        let beatType = 'normal';
+        let rr = 0.833; // Default 72 bpm
+
+        if (rId === 'nsr') {
+          rr = 0.833;
+        } else if (rId === 'sinus_tach') {
+          rr = 0.50; // 120 bpm
+          beatType = 'sinus_tach';
+        } else if (rId === 'sinus_brady') {
+          rr = 1.304; // 46 bpm
+        } else if (rId === 'psvt') {
+          rr = 0.33; // ~182 bpm
+          beatType = 'psvt';
+        } else if (rId === 'afib') {
+          // Irregularly irregular R-R intervals (0.36s to 0.86s)
+          const pattern = [0.42, 0.74, 0.51, 0.39, 0.82, 0.48, 0.63, 0.44, 0.78];
+          rr = pattern[beatCounter % pattern.length] + (Math.sin(beatCounter * 2.7) * 0.04);
+          beatType = 'afib';
+        } else if (rId === 'aflutter_2_1') {
+          rr = 0.40; // 150 bpm (2 flutter waves of 0.20s)
+          beatType = 'flutter';
+        } else if (rId === 'aflutter_3_1') {
+          rr = 0.60; // 100 bpm (3 flutter waves of 0.20s)
+          beatType = 'flutter';
+        } else if (rId === 'vt') {
+          rr = 0.341; // ~176 bpm
+          beatType = 'vt';
+        } else if (rId === 'pvc') {
+          // Every 4th beat is an early PVC followed by a compensatory pause
+          if (beatCounter % 4 === 3) {
+            beatType = 'pvc';
+            rr = 1.16; // Compensatory pause after PVC
+          } else if (beatCounter % 4 === 2) {
+            beatType = 'normal';
+            rr = 0.48; // Short coupling interval before PVC
+          } else {
+            beatType = 'normal';
+            rr = 0.82;
+          }
+        } else if (rId === 'pac') {
+          // Every 4th beat is an early PAC with non-compensatory pause
+          if (beatCounter % 4 === 3) {
+            beatType = 'pac';
+            rr = 0.90;
+          } else if (beatCounter % 4 === 2) {
+            beatType = 'normal';
+            rr = 0.50;
+          } else {
+            beatType = 'normal';
+            rr = 0.82;
+          }
+        } else if (rId === 'vf' || rId === 'asystole') {
+          rr = 1.0;
+          beatType = 'none';
+        }
+
+        scheduledBeats.push({ time: nextBeatTime, type: beatType });
+        nextBeatTime += rr;
+      }
+
+      // Prune old beats well behind current time
+      while (scheduledBeats.length > 0 && scheduledBeats[0].time < targetTime - 2.0) {
+        scheduledBeats.shift();
+      }
+    }
+
+    // Evaluate ECG voltage (in mV-like units) at simulation time `t` for current rhythm & lead
+    function sampleECG(t) {
+      const rId = state.rhythmId;
+      const lead = LEADS[state.leadIndex];
+
+      // Subtle physiological baseline micro-wander
+      let v = Math.sin(t * 1.1) * 0.012;
+
+      // 1. Asystole
+      if (rId === 'asystole') {
+        return Math.sin(t * 1.9) * 0.018 + Math.sin(t * 7.3) * 0.008;
+      }
+
+      // 2. Ventricular Fibrillation (chaotic multi-frequency waves)
+      if (rId === 'vf') {
+        const coarse =
+          0.38 * Math.sin(t * 27.5 + Math.sin(t * 4.3) * 1.6) +
+          0.26 * Math.sin(t * 36.2 + 1.2) +
+          0.18 * Math.sin(t * 18.7 + Math.cos(t * 5.1)) +
+          0.11 * Math.sin(t * 49.0);
+        const mod = 0.72 + 0.35 * Math.sin(t * 2.4);
+        return coarse * mod * (lead.vtPol >= 0 ? 1 : -1);
+      }
+
+      // 3. Continuous baseline activity for AFib / AFlutter
+      if (rId === 'afib') {
+        v += 0.055 * Math.sin(t * 44.0) + 0.045 * Math.sin(t * 61.3 + 0.9) + 0.03 * Math.cos(t * 29.5);
+      } else if (rId === 'aflutter_2_1' || rId === 'aflutter_3_1') {
+        // Classic 300/min (0.20s period) sawtooth flutter waves
+        const period = 0.20;
+        const phase = ((t % period) + period) % period / period; // 0..1
+        // Sharp upstroke / gradual downstroke sawtooth (inverted in II/III/aVF, upright in V1)
+        let saw;
+        if (phase < 0.72) {
+          saw = 0.20 - (phase / 0.72) * 0.44;
+        } else {
+          saw = -0.24 + ((phase - 0.72) / 0.28) * 0.44;
+        }
+        v += saw * (-lead.flutterPol);
+      }
+
+      // 4. Add discrete beats
+      for (let i = 0; i < scheduledBeats.length; i++) {
+        const b = scheduledBeats[i];
+        const dt = t - b.time;
+        if (dt < -0.35 || dt > 0.55) continue;
+
+        if (b.type === 'vt') {
+          // Wide, bizarre monomorphic VT complex
+          const pol = lead.vtPol;
+          v += gauss(dt, 0.00, 0.044,  1.25 * pol);
+          v += gauss(dt, 0.085, 0.050, -0.78 * pol);
+          v += gauss(dt, -0.065, 0.032, -0.22 * pol);
+        } else if (b.type === 'pvc') {
+          // Wide bizarre PVC with discordant T wave (no P wave)
+          const pol = lead.vtPol >= 0 ? -1 : 1; // Opposite dominant polarity for striking PVC look
+          v += gauss(dt, 0.00, 0.038,  1.35 * pol);
+          v += gauss(dt, 0.065, 0.035, -0.45 * pol);
+          v += gauss(dt, 0.21, 0.065, -0.52 * pol); // Discordant T wave
+        } else if (b.type === 'sinus_tach') {
+          // Sinus Tachycardia (120 bpm): CLEAR distinct P wave + physiologically shortened QT for clean TP baseline!
+          v += gauss(dt, -0.145, 0.024,  0.22 * lead.pAmp);
+          v += gauss(dt, -0.022, 0.008, -0.14 * lead.qAmp);
+          v += gauss(dt,  0.000, 0.011,  1.15 * lead.rAmp);
+          v += gauss(dt,  0.024, 0.010, -0.24 * lead.sAmp);
+          v += gauss(dt,  0.175, 0.036,  0.30 * lead.tAmp);
+        } else if (b.type === 'psvt') {
+          // Narrow QRS, rapid, no visible P wave
+          v += gauss(dt, -0.020, 0.007, -0.12 * lead.qAmp);
+          v += gauss(dt,  0.000, 0.010,  1.12 * lead.rAmp);
+          v += gauss(dt,  0.021, 0.009, -0.22 * lead.sAmp);
+          v += gauss(dt,  0.145, 0.032,  0.24 * lead.tAmp);
+        } else if (b.type === 'afib' || b.type === 'flutter') {
+          // Narrow QRS + T wave (no sinus P wave)
+          v += gauss(dt, -0.022, 0.008, -0.12 * lead.qAmp);
+          v += gauss(dt,  0.000, 0.011,  1.12 * lead.rAmp);
+          v += gauss(dt,  0.024, 0.010, -0.24 * lead.sAmp);
+          v += gauss(dt,  0.205, 0.044,  0.28 * lead.tAmp);
+        } else if (b.type === 'pac') {
+          // Premature Atrial Contraction: slightly different/peaked early P wave + narrow QRS
+          v += gauss(dt, -0.145, 0.020,  0.24 * lead.pAmp);
+          v += gauss(dt, -0.122, 0.015, -0.06 * lead.pAmp);
+          v += gauss(dt, -0.022, 0.008, -0.13 * lead.qAmp);
+          v += gauss(dt,  0.000, 0.011,  1.14 * lead.rAmp);
+          v += gauss(dt,  0.024, 0.010, -0.24 * lead.sAmp);
+          v += gauss(dt,  0.220, 0.048,  0.32 * lead.tAmp);
+        } else if (b.type === 'normal') {
+          // Classic Normal Sinus Beat
+          v += gauss(dt, -0.165, 0.028,  0.18 * lead.pAmp);
+          v += gauss(dt, -0.024, 0.008, -0.14 * lead.qAmp);
+          v += gauss(dt,  0.000, 0.011,  1.18 * lead.rAmp);
+          v += gauss(dt,  0.026, 0.010, -0.25 * lead.sAmp);
+          v += gauss(dt,  0.245, 0.052,  0.34 * lead.tAmp);
+        }
+      }
+
+      return v;
+    }
+
+    // Evaluate SpO2 Plethysmograph pulse wave
+    function samplePleth(t) {
+      const rId = state.rhythmId;
+      if (rId === 'vf' || rId === 'asystole') {
+        return Math.sin(t * 3.1) * 0.02;
+      }
+      let p = 0;
+      for (let i = 0; i < scheduledBeats.length; i++) {
+        const b = scheduledBeats[i];
+        const dt = t - (b.time + 0.16); // Pulse arrives ~160ms after QRS
+        if (dt < -0.1 || dt > 0.65) continue;
+        const amp = b.type === 'vt' ? 0.35 : (b.type === 'pvc' ? 0.45 : 1.0);
+        // Systolic peak + dicrotic notch
+        p += gauss(dt, 0.08, 0.055, 0.90 * amp);
+        p += gauss(dt, 0.24, 0.085, 0.36 * amp);
+      }
+      return p;
+    }
+
+    // Trigger pulse beep & heart icon flash when passing a QRS peak
+    function checkPulseBeep(t) {
+      const rId = state.rhythmId;
+      if (rId === 'vf' || rId === 'asystole') return;
+
+      for (let i = 0; i < scheduledBeats.length; i++) {
+        const b = scheduledBeats[i];
+        if (b.time > lastBeepedBeatTime && b.time <= t && b.time > t - 0.08) {
+          lastBeepedBeatTime = b.time;
+          // SpO2 pitch modulation (lower pitch on VT)
+          const pitch = rId === 'vt' ? 560 : 880;
+          playBeep(pitch, 0.06, 0.08);
+          const heart = document.getElementById('heartBeatIcon');
+          if (heart) {
+            heart.style.transform = 'scale(1.38)';
+            setTimeout(() => { heart.style.transform = 'scale(1)'; }, 110);
+          }
+          break;
+        }
+      }
+    }
+
+    // Draw 25mm/s ECG grid (5 small squares = 1 large square = 0.20s)
+    function drawGrid() {
+      if (!state.showGrid) return;
+      const largePx = pxPerSec * 0.20;
+      const smallPx = largePx / 5;
+
+      // Fine small grid
+      ctx.strokeStyle = 'rgba(34, 255, 68, 0.075)';
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      for (let x = 0; x < canvasWidth; x += smallPx) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvasHeight);
+      }
+      for (let y = 0; y < canvasHeight; y += smallPx) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvasWidth, y);
+      }
+      ctx.stroke();
+
+      // Bold large grid (0.20s / 0.5mV)
+      ctx.strokeStyle = 'rgba(34, 255, 68, 0.19)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let x = 0; x < canvasWidth; x += largePx) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, canvasHeight);
+      }
+      for (let y = 0; y < canvasHeight; y += largePx) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvasWidth, y);
+      }
+      ctx.stroke();
+    }
+
+    // Draw 1mV calibration pulse on the far left of the screen
+    function drawCalPulse(baselineY, mvScale) {
+      ctx.strokeStyle = 'rgba(34, 255, 68, 0.85)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(6, baselineY);
+      ctx.lineTo(10, baselineY);
+      ctx.lineTo(10, baselineY - mvScale);
+      ctx.lineTo(19, baselineY - mvScale);
+      ctx.lineTo(19, baselineY);
+      ctx.lineTo(23, baselineY);
+      ctx.stroke();
+    }
+
+    function renderCanvas() {
+      ctx.fillStyle = '#07090c';
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      drawGrid();
+
+      const ecgBaseline = state.showPleth ? canvasHeight * 0.43 : canvasHeight * 0.56;
+      const mvScale = state.showPleth ? canvasHeight * 0.22 : canvasHeight * 0.27;
+      drawCalPulse(ecgBaseline, mvScale);
+
+      const gapPx = 14; // Sweep eraser gap
+      const sweepIdx = Math.floor(sweepX) % canvasWidth;
+
+      // Draw ECG green trace
+      ctx.strokeStyle = '#22ff44';
+      ctx.lineWidth = 2.0;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.shadowColor = 'rgba(34, 255, 68, 0.55)';
+      ctx.shadowBlur = 5;
+
+      ctx.beginPath();
+      let drawing = false;
+      for (let x = 25; x < canvasWidth; x++) {
+        // Erase gap ahead of sweep bar
+        const distAhead = (x - sweepIdx + canvasWidth) % canvasWidth;
+        if (distAhead >= 0 && distAhead < gapPx) {
+          drawing = false;
+          continue;
+        }
+        const val = ecgBuffer[x];
+        if (val === null || val === undefined) {
+          drawing = false;
+          continue;
+        }
+        const y = ecgBaseline - val * mvScale;
+        if (!drawing) {
+          ctx.moveTo(x, y);
+          drawing = true;
+        } else {
+          ctx.lineTo(x, y);
+        }
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Glowing sweep tip dot
+      if (sweepIdx >= 25 && ecgBuffer[sweepIdx] !== null && ecgBuffer[sweepIdx] !== undefined) {
+        const dotY = ecgBaseline - ecgBuffer[sweepIdx] * mvScale;
+        ctx.fillStyle = '#d9ffe0';
+        ctx.beginPath();
+        ctx.arc(sweepIdx, dotY, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Optional SpO2 Pleth trace at lower portion of canvas
+      if (state.showPleth) {
+        const plethBase = canvasHeight * 0.88;
+        const plethScale = canvasHeight * 0.20;
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.8;
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.45)';
+        ctx.shadowBlur = 4;
+        ctx.beginPath();
+        let pDrawing = false;
+        for (let x = 25; x < canvasWidth; x++) {
+          const distAhead = (x - sweepIdx + canvasWidth) % canvasWidth;
+          if (distAhead >= 0 && distAhead < gapPx) {
+            pDrawing = false;
+            continue;
+          }
+          const val = plethBuffer[x];
+          if (val === null || val === undefined) {
+            pDrawing = false;
+            continue;
+          }
+          const y = plethBase - val * plethScale;
+          if (!pDrawing) {
+            ctx.moveTo(x, y);
+            pDrawing = true;
+          } else {
+            ctx.lineTo(x, y);
+          }
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    function animate(ts) {
+      if (lastFrameTs === null) lastFrameTs = ts;
+      const dt = Math.min((ts - lastFrameTs) / 1000, 0.05);
+      lastFrameTs = ts;
+
+      if (!state.frozen && canvasWidth > 30) {
+        scheduleBeatsUpTo(simTime + 0.5);
+        const prevX = sweepX;
+        const stepPx = dt * pxPerSec;
+        const steps = Math.max(1, Math.ceil(stepPx));
+        const subDt = dt / steps;
+
+        for (let s = 0; s < steps; s++) {
+          simTime += subDt;
+          sweepX = (sweepX + stepPx / steps) % canvasWidth;
+          const idx = Math.floor(sweepX);
+          if (idx >= 25 && idx < canvasWidth) {
+            ecgBuffer[idx] = sampleECG(simTime);
+            plethBuffer[idx] = samplePleth(simTime);
+          }
+        }
+        checkPulseBeep(simTime);
+      }
+
+      renderCanvas();
+      requestAnimationFrame(animate);
+    }
+
+    /* =====================================================================
+       5. UI RENDERING & INTERACTIONS
+       ===================================================================== */
+    let toastTimer = null;
+    function showScreenToast(msg, duration = 2600) {
+      const el = document.getElementById('screenToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
+    }
+
+    function getCurrentRhythm() {
+      return RHYTHMS.find(r => r.id === state.rhythmId) || RHYTHMS[0];
+    }
+
+    function updateMonitorVitalsAndAlarms() {
+      const r = getCurrentRhythm();
+      document.getElementById('vitalHF').textContent = r.vitals.hf;
+      document.getElementById('vitalSpO2').textContent = r.vitals.spo2;
+      document.getElementById('spo2PerfBar').style.width = r.vitals.perf + '%';
+      document.getElementById('vitalT1').textContent = r.vitals.t1;
+      document.getElementById('vitalAF').textContent = r.vitals.af;
+      document.getElementById('vitalNIBD').textContent = r.vitals.nibd;
+      document.getElementById('vitalMAP').textContent = r.vitals.map;
+      document.getElementById('vitalCO2').textContent = r.vitals.co2;
+
+      // Critical alarms & shock button glow
+      const alarmLed = document.getElementById('topAlarmLed');
+      const alarmBanner = document.getElementById('screenAlarmBanner');
+      const shockBtn = document.getElementById('hwShockBtn');
+
+      if (r.critical) {
+        alarmLed.className = 'w-3.5 h-3.5 rounded-full alarm-led-critical border border-red-900';
+        alarmBanner.classList.remove('hidden');
+      } else {
+        alarmLed.className = 'w-3.5 h-3.5 rounded-full bg-slate-600 border border-slate-800';
+        alarmBanner.classList.add('hidden');
+      }
+
+      if (r.shockable) {
+        shockBtn.classList.add('shock-ready');
+      } else {
+        shockBtn.classList.remove('shock-ready');
+      }
+    }
+
+    function buildDynamicLeadNote(rhythm, lead) {
+      if (rhythm.id === 'asystole') {
+        return `בליד ${lead.id} רואים קו ישר. באסיסטולה חובה להחליף ליד (דרך החוגה) ולאמת היעדר פעילות חשמלית בלפחות 2 לידים שונים כדי לשלול אלקטרודה מנותקת או VF עדין.`;
+      }
+      if (lead.id === 'aVR') {
+        return `בליד aVR המבט הוא מכתף ימין, ולכן גלי ה-P, ال-QRS וגל ה-T נראים הפוכים (שליליים) ביחס לליד II. ${lead.desc}`;
+      }
+      if (lead.id === 'V1' && (rhythm.id === 'aflutter_2_1' || rhythm.id === 'aflutter_3_1')) {
+        return `שימו לב לליד V1! בניגוד לליד II שבו גלי הרפרוף שליליים (שיני מסור כלפי מטה), ב-V1 גלי הרפרוף בולטים כגלים חיוביים וחדים כלפי מעלה — ליד מעולה לאישור האבחנה!`;
+      }
+      return lead.desc;
+    }
+
+    function updateExplanationCard() {
+      const r = getCurrentRhythm();
+      const lead = LEADS[state.leadIndex];
+
+      document.getElementById('expTitleHe').textContent = r.nameHe;
+      document.getElementById('expTitleEn').textContent = r.nameEn;
+      document.getElementById('expCurrentLeadBadge').textContent = lead.name;
+
+      const badge = document.getElementById('expSeverityBadge');
+      badge.textContent = r.severityLabel;
+      if (r.severity === 'critical') {
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-800';
+      } else if (r.severity === 'warning') {
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900';
+      } else {
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+      }
+
+      document.getElementById('expRate').textContent = r.rateText;
+      document.getElementById('expRegularity').textContent = r.regularityText;
+      document.getElementById('expPWave').textContent = r.pWaveText;
+      document.getElementById('expQRS').textContent = r.qrsText;
+      document.getElementById('expMechanism').textContent = r.mechanism;
+      document.getElementById('expLeadNoteName').textContent = lead.id;
+      document.getElementById('expLeadNote').textContent = buildDynamicLeadNote(r, lead);
+      document.getElementById('expClinical').textContent = r.clinical;
+    }
+
+    function renderRhythmButtons() {
+      const grid = document.getElementById('rhythmButtonsGrid');
+      grid.innerHTML = '';
+      RHYTHMS.forEach(r => {
+        const isSelected = r.id === state.rhythmId;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `text-right px-3 py-2.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
+          isSelected
+            ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+            : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
+        }`;
+        const dotColor = r.severity === 'critical' ? 'bg-red-500' : (r.severity === 'warning' ? 'bg-amber-400' : 'bg-emerald-500');
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-1.5 w-full">
+            <span class="font-bold text-xs sm:text-sm leading-tight">${r.nameHe}</span>
+            <span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span>
+          </div>
+          <span class="text-[10px] font-mono-digital mt-1 truncate w-full ${isSelected ? 'text-slate-300' : 'text-slate-500'}">${r.nameEn.split('(')[0].trim()}</span>
+        `;
+        btn.addEventListener('click', () => {
+          selectRhythm(r.id);
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectRhythm(id) {
+      state.rhythmId = id;
+      state.frozen = false;
+      updateSoftkeyVisuals();
+      resetWaveformEngine();
+      updateMonitorVitalsAndAlarms();
+      updateExplanationCard();
+      renderRhythmButtons();
+    }
+
+    /* =====================================================================
+       6. AUTHENTIC CORPULS 3 LEAD SELECTION VIA JOG DIAL
+       ===================================================================== */
+    function renderLeadMenu() {
+      const list = document.getElementById('leadPopupList');
+      list.innerHTML = '';
+      LEADS.forEach((lead, idx) => {
+        const isHighlighted = idx === state.highlightedLeadIndex;
+        const isActive = idx === state.leadIndex;
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.className = `lead-menu-item px-2.5 py-1.5 sm:px-2 sm:py-1 rounded text-left flex items-center justify-between cursor-pointer ${
+          isHighlighted ? 'highlighted' : 'hover:bg-slate-700/80 text-slate-200'
+        }`;
+        item.innerHTML = `
+          <span>${lead.id}</span>
+          ${isActive ? '<span class="text-[10px]">●</span>' : ''}
+        `;
+        item.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.highlightedLeadIndex = idx;
+          confirmLeadSelection();
+        });
+        list.appendChild(item);
+      });
+    }
+
+    function openLeadMenu() {
+      state.leadMenuOpen = true;
+      state.highlightedLeadIndex = state.leadIndex;
+      document.getElementById('leadPopupMenu').classList.remove('hidden');
+      document.getElementById('hwJogDial').classList.add('dial-active');
+      document.getElementById('jogDialStatusText').textContent = 'OK';
+      renderLeadMenu();
+    }
+
+    function closeLeadMenu() {
+      state.leadMenuOpen = false;
+      document.getElementById('leadPopupMenu').classList.add('hidden');
+      document.getElementById('hwJogDial').classList.remove('dial-active');
+      document.getElementById('jogDialStatusText').textContent = 'LEAD';
+    }
+
+    function rotateLeadSelection(delta) {
+      if (!state.leadMenuOpen) {
+        openLeadMenu();
+      }
+      state.highlightedLeadIndex = (state.highlightedLeadIndex + delta + LEADS.length) % LEADS.length;
+      renderLeadMenu();
+    }
+
+    function confirmLeadSelection() {
+      state.leadIndex = state.highlightedLeadIndex;
+      const lead = LEADS[state.leadIndex];
+      document.getElementById('leadCursorText').textContent = lead.id;
+      document.getElementById('skLabel4').textContent = `Lead ${lead.id}`;
+      closeLeadMenu();
+      resetWaveformEngine();
+      updateExplanationCard();
+      showScreenToast(`ליד הוחלף ל-${lead.name}`);
+    }
+
+    function handleJogDialPress() {
+      if (!state.leadMenuOpen) {
+        openLeadMenu();
+      } else {
+        confirmLeadSelection();
+      }
+    }
+
+    /* =====================================================================
+       7. SOFTKEYS & HARDWARE CONTROLS
+       ===================================================================== */
+    function updateSoftkeyVisuals() {
+      const sk0 = document.getElementById('skLabel0');
+      const sk1 = document.getElementById('skLabel1');
+      const sk2 = document.getElementById('skLabel2');
+      const sk3 = document.getElementById('skLabel3');
+      const sk5 = document.getElementById('skLabel5');
+      const sk6 = document.getElementById('skLabel6');
+
+      sk0.textContent = state.soundEnabled ? 'QRS 🔊' : 'QRS 🔇';
+      sk0.classList.toggle('active', state.soundEnabled);
+
+      sk1.classList.toggle('active', state.frozen);
+      document.getElementById('freezeOverlayBadge').classList.toggle('hidden', !state.frozen);
+
+      sk2.classList.toggle('active', state.showGrid);
+
+      sk3.classList.toggle('active', state.showPleth);
+      document.getElementById('plethLabel').classList.toggle('hidden', !state.showPleth);
+
+      sk5.classList.toggle('active', state.mode === 'learn');
+      sk6.classList.toggle('active', state.mode === 'quiz');
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) {
+        ensureAudioCtx();
+        playBeep(880, 0.06, 0.08);
+      }
+      updateSoftkeyVisuals();
+    }
+
+    function toggleFreeze() {
+      state.frozen = !state.frozen;
+      updateSoftkeyVisuals();
+    }
+
+    function toggleGrid() {
+      state.showGrid = !state.showGrid;
+      updateSoftkeyVisuals();
+    }
+
+    function togglePleth() {
+      state.showPleth = !state.showPleth;
+      updateSoftkeyVisuals();
+    }
+
+    function handleShockPress() {
+      const r = getCurrentRhythm();
+      playShockTone();
+      if (r.shockable) {
+        showScreenToast('⚡ שוק 200J ניתן! קצב בר-שוק — המשך עיסויים מיד!', 3400);
+      } else if (r.id === 'asystole') {
+        showScreenToast('⚠️ אסיסטולה אינה קצב בר-שוק! בצע עיסויים ואדרנלין', 3400);
+      } else {
+        showScreenToast('ℹ️ אין התוויה לדפיברילציה בקצב זה (בדוק יציבות והיפוך מסונכרן)', 3200);
+      }
+    }
+
+    /* =====================================================================
+       8. MODE SWITCHING & QUIZ ENGINE
+       ===================================================================== */
+    function setMode(newMode) {
+      state.mode = newMode;
+      const learnSec = document.getElementById('learningSection');
+      const quizSec = document.getElementById('quizSection');
+      const topLearn = document.getElementById('topModeLearn');
+      const topQuiz = document.getElementById('topModeQuiz');
+      const expCard = document.getElementById('explanationCard');
+      const modeBadge = document.getElementById('screenModeBadge');
+
+      if (newMode === 'learn') {
+        learnSec.classList.remove('hidden');
+        quizSec.classList.add('hidden');
+        learnSec.appendChild(expCard);
+        expCard.classList.remove('hidden');
+
+        topLearn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all bg-slate-800 text-white shadow-sm cursor-pointer';
+        topQuiz.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+        modeBadge.textContent = 'Demo Modus';
+        updateExplanationCard();
+        renderRhythmButtons();
+      } else {
+        learnSec.classList.add('hidden');
+        quizSec.classList.remove('hidden');
+
+        topQuiz.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all bg-slate-800 text-white shadow-sm cursor-pointer';
+        topLearn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-bold transition-all text-slate-600 hover:text-slate-900 cursor-pointer';
+        modeBadge.textContent = 'Quiz Modus';
+        startNextQuizQuestion();
+      }
+
+      updateSoftkeyVisuals();
+    }
+
+    function startNextQuizQuestion() {
+      state.quizAnswered = false;
+      const prevId = state.quizTargetId;
+      const pool = RHYTHMS.filter(r => r.id !== prevId);
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      state.quizTargetId = target.id;
+      state.rhythmId = target.id;
+      state.frozen = false;
+
+      resetWaveformEngine();
+      updateMonitorVitalsAndAlarms();
+      updateSoftkeyVisuals();
+
+      // Hide explanation until answered
+      const expCard = document.getElementById('explanationCard');
+      expCard.classList.add('hidden');
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+
+      // Pick 3 distractors + 1 correct answer and shuffle
+      const distractors = RHYTHMS.filter(r => r.id !== target.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 3);
+      const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+      const optionsGrid = document.getElementById('quizOptionsGrid');
+      optionsGrid.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.rhythmId = opt.id;
+        btn.className = 'text-right p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 hover:border-slate-400 transition-all cursor-pointer flex flex-col';
+        btn.innerHTML = `
+          <span class="font-extrabold text-sm sm:text-base text-slate-900">${opt.nameHe}</span>
+          <span class="text-xs font-mono-digital text-slate-500 mt-0.5">${opt.nameEn}</span>
+        `;
+        btn.addEventListener('click', () => handleQuizAnswer(opt.id, btn));
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(selectedId, clickedBtn) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      state.quizTotal++;
+
+      const isCorrect = selectedId === state.quizTargetId;
+      if (isCorrect) {
+        state.quizScore++;
+        state.quizStreak++;
+      } else {
+        state.quizStreak = 0;
+      }
+
+      document.getElementById('quizScore').textContent = state.quizScore;
+      document.getElementById('quizTotal').textContent = state.quizTotal;
+      document.getElementById('quizStreak').textContent = state.quizStreak;
+
+      // Style all option buttons
+      const allBtns = document.querySelectorAll('#quizOptionsGrid button');
+      allBtns.forEach(b => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-slate-100', 'hover:border-slate-400', 'cursor-pointer');
+        if (b.dataset.rhythmId === state.quizTargetId) {
+          b.classList.remove('border-slate-200', 'bg-slate-50');
+          b.classList.add('border-emerald-500', 'bg-emerald-50');
+        } else if (b === clickedBtn && !isCorrect) {
+          b.classList.remove('border-slate-200', 'bg-slate-50');
+          b.classList.add('border-red-500', 'bg-red-50');
+        } else {
+          b.classList.add('opacity-55');
+        }
+      });
+
+      const target = getCurrentRhythm();
+      const fbBox = document.getElementById('quizFeedbackBox');
+      const fbTitle = document.getElementById('quizFeedbackTitle');
+      const fbSub = document.getElementById('quizFeedbackSub');
+
+      fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-red-50', 'border-red-300', 'text-red-900');
+      if (isCorrect) {
+        fbBox.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+        fbTitle.textContent = '✅ תשובה נכונה! זיהוי מעולה.';
+        fbSub.textContent = `${target.nameHe} — ${target.nameEn}`;
+      } else {
+        fbBox.classList.add('bg-red-50', 'border-red-300', 'text-red-900');
+        fbTitle.textContent = '❌ לא בדיוק — שווה לעבור על הדגשים למטה.';
+        fbSub.textContent = `התשובה הנכונה היא: ${target.nameHe} (${target.nameEn})`;
+      }
+
+      // Reveal explanation card inside quiz slot
+      const expCard = document.getElementById('explanationCard');
+      updateExplanationCard();
+      document.getElementById('quizExplanationSlot').appendChild(expCard);
+      expCard.classList.remove('hidden');
+    }
+
+    /* =====================================================================
+       9. INITIALIZATION & EVENT LISTENERS
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      resizeCanvas();
+      renderRhythmButtons();
+      updateMonitorVitalsAndAlarms();
+      updateExplanationCard();
+      updateSoftkeyVisuals();
+
+      // Mode switchers
+      document.getElementById('topModeLearn').addEventListener('click', () => setMode('learn'));
+      document.getElementById('topModeQuiz').addEventListener('click', () => setMode('quiz'));
+
+      // Softkeys (both on-screen labels & physical buttons below screen)
+      const softkeyHandlers = [
+        toggleSound,
+        toggleFreeze,
+        toggleGrid,
+        togglePleth,
+        handleJogDialPress,
+        () => setMode('learn'),
+        () => setMode('quiz')
+      ];
+      softkeyHandlers.forEach((fn, i) => {
+        document.getElementById(`skLabel${i}`).addEventListener('click', fn);
+        document.getElementById(`physSk${i}`).addEventListener('click', fn);
+      });
+
+      // Lead cursor box & Jog Dial controls
+      document.getElementById('leadCursorBox').addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleJogDialPress();
+      });
+      document.getElementById('hwJogDial').addEventListener('click', (e) => {
+        e.stopPropagation();
+        handleJogDialPress();
+      });
+      document.getElementById('hwJogDial').addEventListener('wheel', (e) => {
+        e.preventDefault();
+        rotateLeadSelection(e.deltaY > 0 ? 1 : -1);
+      }, { passive: false });
+      document.getElementById('jogRotateUp').addEventListener('click', (e) => {
+        e.stopPropagation();
+        rotateLeadSelection(-1);
+      });
+      document.getElementById('jogRotateDown').addEventListener('click', (e) => {
+        e.stopPropagation();
+        rotateLeadSelection(1);
+      });
+
+      // Hardware buttons feedback
+      document.getElementById('hwShockBtn').addEventListener('click', handleShockPress);
+      document.getElementById('hwPowerBtn').addEventListener('click', () => {
+        state.frozen = false;
+        resetWaveformEngine();
+        updateSoftkeyVisuals();
+        showScreenToast('המוניטור אופס ומוכן לעבודה');
+      });
+      document.getElementById('hwBtnAed').addEventListener('click', () => {
+        const r = getCurrentRhythm();
+        showScreenToast(r.shockable ? 'AED: מומלץ שוק! הרחק צוות' : 'AED: לא מומלץ שוק — המשך החייאה');
+      });
+      document.getElementById('hwBtnAnalyse').addEventListener('click', () => {
+        const r = getCurrentRhythm();
+        showScreenToast(r.shockable ? 'ניתוח קצב: קצב בר-שוק (Shock Advised)' : 'ניתוח קצב: לא בר-שוק (No Shock Advised)');
+      });
+      document.getElementById('hwBtnManual').addEventListener('click', () => showScreenToast('מצב Manual — בחירת אנרגיה ידנית'));
+      document.getElementById('hwBtnCharge').addEventListener('click', () => {
+        playBeep(1200, 0.14, 0.08, 'sawtooth');
+        showScreenToast('⚡ טוען דפיברילטור ל-200J...');
+      });
+      document.getElementById('hwBtnBack').addEventListener('click', closeLeadMenu);
+      document.getElementById('hwBtnHome').addEventListener('click', () => {
+        closeLeadMenu();
+        setMode('learn');
+      });
+      document.getElementById('hwBtnMonitor').addEventListener('click', () => showScreenToast('מצב Monitor פעיל'));
+      document.getElementById('hwBtnPacer').addEventListener('click', () => showScreenToast('קיצוב חיצוני (TCP) — בגרסה הבאה!'));
+
+      // Close lead popup when tapping outside
+      document.addEventListener('click', (e) => {
+        if (!state.leadMenuOpen) return;
+        const menu = document.getElementById('leadPopupMenu');
+        const cursor = document.getElementById('leadCursorBox');
+        const dial = document.getElementById('hwJogDial');
+        const up = document.getElementById('jogRotateUp');
+        const down = document.getElementById('jogRotateDown');
+        const sk4 = document.getElementById('physSk4');
+        const lbl4 = document.getElementById('skLabel4');
+        if (!menu.contains(e.target) && !cursor.contains(e.target) && !dial.contains(e.target) &&
+            !up.contains(e.target) && !down.contains(e.target) && !sk4.contains(e.target) && !lbl4.contains(e.target)) {
+          closeLeadMenu();
+        }
+      });
+
+      // Quiz Next button
+      document.getElementById('btnNextQuestion').addEventListener('click', startNextQuizQuestion);
+
+      // Monitor elapsed timer
+      setInterval(() => {
+        state.elapsedSeconds++;
+        const mins = String(Math.floor(state.elapsedSeconds / 60)).padStart(2, '0');
+        const secs = String(state.elapsedSeconds % 60).padStart(2, '0');
+        document.getElementById('screenTimer').textContent = `${mins}:${secs}`;
+      }, 1000);
+
+      // Responsive canvas on resize / mobile rotation
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 200));
+
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
